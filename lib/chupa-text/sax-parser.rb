@@ -114,7 +114,10 @@ module ChupaText
     else
       def parse
         source = @input
-        if source.is_a?(Archive::Zip::Codec::Deflate::Decompress)
+        if (defined?(Archive::Zip::Codec::Deflate::Decompress) &&
+            source.is_a?(Archive::Zip::Codec::Deflate::Decompress)) ||
+           (defined?(Archive::Zip::Codec::Deflate::Reader) &&
+            source.is_a?(Archive::Zip::Codec::Deflate::Reader))
           source = source.read
         end
         parser = REXML::Parsers::SAX2Parser.new(source)

@@ -43,7 +43,7 @@ module ChupaText
         setup_file do |file|
           file.write(body)
           @size = body.bytesize
-          @size += IO.copy_stream(input, file)
+          @size += copy_stream(input, file)
         end
       end
     end
@@ -115,6 +115,26 @@ module ChupaText
       @path = @file.path
       yield(@file)
       @file.close
+    end
+
+    def copy_stream(input, output)
+      if input.is_a?(IO) || input.is_a?(StringIO)
+        return IO.copy_stream(input, output)
+      end
+
+      copied = 0
+      while (chunk = read_chunk(input))
+        break if chunk.empty?
+        output.write(chunk)
+        copied += chunk.bytesize
+      end
+      copied
+    end
+
+    def read_chunk(input)
+      input.read(INLINE_MAX_SIZE)
+    rescue EOFError
+      nil
     end
   end
 end
