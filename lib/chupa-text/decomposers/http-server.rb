@@ -40,11 +40,36 @@ module ChupaText
         super
         @url = @options[:url]
         @url = URI(@url) if @url
+        @target_extensions = normalize_list_option(
+          @options[:target_extensions] ||
+          ENV["CHUPA_TEXT_HTTP_SERVER_TARGET_EXTENSIONS"],
+          strip_dot: true
+        )
+        @target_mime_types = normalize_list_option(
+          @options[:target_mime_types] ||
+          ENV["CHUPA_TEXT_HTTP_SERVER_TARGET_MIME_TYPES"]
+        )
+        @raise_on_error = if @options.key?(:raise_on_error)
+                            !!@options[:raise_on_error]
+                          else
+                            ENV["CHUPA_TEXT_HTTP_SERVER_RAISE_ON_ERROR"] == "true"
+                          end
       end
 
       def target?(data)
         return false if data.text_plain?
-        @url or default_url
+        return false unless @url or default_url
+        if @target_extensions or @target_mime_types
+          ext = data.extension || extract_extension(data.path)
+          ext_matched = (@target_extensions &&
+                         ext &&
+                         @target_extensions.include?(ext.downcase))
+          mime_matched = (@target_mime_types &&
+                          data.mime_type &&
+                          @target_mime_types.include?(data.mime_type.downcase))
+          return !!(ext_matched || mime_matched)
+        end
+        true
       end
 
       def target_score(data)
@@ -79,7 +104,8 @@ module ChupaText
             message << error.backtrace.join("\n")
             message
           end
-        rescue Net::ReadTimeout => error
+          raise Error, "#{log_tag}[connection] #{url}: #{error.class}: #{error.message}" if @raise_on_error
+        rescue Net::OpenTimeout, Net::ReadTimeout => error
           error do
             message = "#{log_tag}[timeout] "
             message << "Failed to process data in server: "
@@ -88,6 +114,7 @@ module ChupaText
             message << error.backtrace.join("\n")
             message
           end
+          raise Error, "#{log_tag}[timeout] #{url}: #{error.class}: #{error.message}" if @raise_on_error
         end
       end
 
@@ -130,8 +157,33 @@ module ChupaText
               end
               message
             end
+            if @raise_on_error && response.is_a?(Net::HTTPServerError)
+              raise Error, "#{log_tag}[server-error] #{url}: #{response.code} #{response.message}"
+            end
           end
         end
+      end
+
+      def normalize_list_option(raw, strip_dot: false)
+        return nil if raw.nil?
+        values = case raw
+                 when Array
+                   raw
+                 else
+                   raw.to_s.split(",")
+                 end
+        normalized = values.filter_map do |item|
+          s = item.to_s.strip.downcase
+          s = s.delete_prefix(".") if strip_dot
+          s.empty? ? nil : s
+        end
+        normalized.empty? ? nil : normalized
+      end
+
+      def extract_extension(path)
+        return nil if path.nil?
+        ext = File.extname(path.to_s).delete_prefix(".").downcase
+        ext.empty? ? nil : ext
       end
 
       def build_parameters(data, input)
