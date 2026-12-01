@@ -78,6 +78,36 @@ class TestVirtualContent < Test::Unit::TestCase
     end
   end
 
+  sub_test_case("large keyword-arg reader") do
+    class KeywordArgReader
+      def initialize(string)
+        @io = StringIO.new(string)
+      end
+
+      def read(length=nil, buffer: nil, buffer_offset: 0)
+        raise EOFError if @io.eof?
+        @io.read(length)
+      end
+    end
+
+    def setup
+      @body = "Z" * (ChupaText::VirtualContent::INLINE_MAX_SIZE * 2 + 17)
+    end
+
+    def test_size
+      assert_equal(@body.bytesize, reader_content.size)
+    end
+
+    def test_body
+      assert_equal(@body, reader_content.body)
+    end
+
+    private
+    def reader_content
+      ChupaText::VirtualContent.new(KeywordArgReader.new(@body))
+    end
+  end
+
   sub_test_case("original path") do
     def test_extension
       assert_equal(".txt", File.extname(path("hello.txt")))
