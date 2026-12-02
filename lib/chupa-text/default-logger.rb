@@ -15,6 +15,7 @@
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 
 require "logger"
+require "time"
 
 module ChupaText
   # The default logger for ChupaText. Logger options are retrieved from
@@ -144,9 +145,9 @@ module ChupaText
           end
         when Exception
           "#{message.message}(#{message.class})\n" +
-            (message.backtrace || []).join("\n")
+            (message.backtrace || []).collect {|line| "#{line}\n"}.join
         else
-          message.inpsect
+          "#{message.inspect}\n"
         end
       end
     end

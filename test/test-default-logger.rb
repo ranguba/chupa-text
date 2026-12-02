@@ -192,4 +192,28 @@ class TestDefaultLogger < Test::Unit::TestCase
       assert_equal(Logger::INFO, level("invalid"))
     end
   end
+
+  sub_test_case("formatter") do
+    def call_formatter(message)
+      formatter = ChupaText::DefaultLogger::Formatter.new
+      time = Time.iso8601("2026-12-02T10:00:00.123456+09:00")
+      formatter.call("INFO", time, nil, message)
+    end
+
+    def test_other
+      assert_equal("2026-12-02T10:00:00.123456+09:00: " +
+                   "[#{Process.pid}] I: [1, \"a\"]\n",
+                   call_formatter([1, "a"]))
+    end
+
+    def test_exception
+      error = RuntimeError.new("boom")
+      error.set_backtrace(["a.rb:1:in `a'", "b.rb:2:in `b'"])
+      assert_equal("2026-12-02T10:00:00.123456+09:00: " +
+                   "[#{Process.pid}] I: boom(RuntimeError)\n" +
+                   "a.rb:1:in `a'\n" +
+                   "b.rb:2:in `b'\n",
+                   call_formatter(error))
+    end
+  end
 end
