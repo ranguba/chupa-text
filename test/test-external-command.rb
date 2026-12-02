@@ -316,9 +316,10 @@ class TestExternalCommand < Test::Unit::TestCase
     end
 
     def run_command(spawn_options={})
-      command = create_command(ruby)
-      command.run("-e", "true",
-                  data: @data,
+      # We don't use Ruby here because Ruby may not be able to start
+      # with small RLIMIT_AS such as 50MiB.
+      command = create_command("true")
+      command.run(data: @data,
                   spawn_options: spawn_options)
     end
 
