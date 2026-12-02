@@ -15,6 +15,7 @@
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 
 require "archive/zip"
+require "io/like"
 
 module ChupaText
   module Unzippable
@@ -22,7 +23,7 @@ module ChupaText
     def unzip(data)
       data.open do |input|
         begin
-          Archive::Zip.open(input) do |zip|
+          Archive::Zip.open(prepare_zip_input(input)) do |zip|
             yield(zip)
           end
         rescue Archive::Zip::Error => zip_error
@@ -34,6 +35,35 @@ module ChupaText
           end
         end
       end
+    end
+
+    def prepare_zip_input(input)
+      return input unless input.respond_to?(:nonblock?)
+      begin
+        input.nonblock?
+      rescue NotImplementedError
+        # io-like 0.4.0 (used by archive-zip 0.13.0 or later) calls
+        # IO#nonblock? unconditionally but it's not implemented on
+        # Windows.
+        input.define_singleton_method(:nonblock?) do
+          false
+        end
+      end
+      input
+    end
+
+    # Returns an IO-compatible object to read the content of the
+    # given ZIP entry.
+    #
+    # Archive::Zip::Entry#file_data returns a low-level reader. It
+    # requires the length argument for #read, may return less data
+    # than requested and raises EOFError at the end of the stream.
+    # We wrap it with IO::Like to provide IO compatible behavior.
+    #
+    # We use autoclose: false because closing the wrapper closes the
+    # underlying streams including the ZIP archive input itself.
+    def open_entry(entry)
+      IO::Like.new(entry.file_data, autoclose: false)
     end
   end
 end

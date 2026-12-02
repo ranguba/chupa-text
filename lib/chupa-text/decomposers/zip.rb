@@ -50,7 +50,7 @@ module ChupaText
                                                uri_escape: true)
             entry_uri.path = "#{base_path}/#{path_converter.convert}"
             entry_data = VirtualFileData.new(entry_uri,
-                                             entry.file_data,
+                                             open_entry(entry),
                                              source_data: data)
             yield(entry_data)
           end

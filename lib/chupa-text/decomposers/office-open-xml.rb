@@ -47,10 +47,10 @@ module ChupaText
             case entry.zip_path
             when "docProps/app.xml"
               listener = AttributesListener.new(context[:attributes])
-              parse(entry.file_data, listener)
+              parse(open_entry(entry), listener)
             when "docProps/core.xml"
               listener = AttributesListener.new(context[:attributes])
-              parse(entry.file_data, listener)
+              parse(open_entry(entry), listener)
             else
               process_entry(entry, context)
             end
@@ -67,12 +67,12 @@ module ChupaText
 
       def extract_text(entry, texts)
         listener = TextListener.new(texts, @namespace_uri)
-        parse(entry.file_data, listener)
+        parse(open_entry(entry), listener)
       end
 
       def extract_shared_strings(entry, shared_strings)
         listener = SharedStringsListener.new(shared_strings, @namespace_uri)
-        parse(entry.file_data, listener)
+        parse(open_entry(entry), listener)
       end
 
       def log_tag

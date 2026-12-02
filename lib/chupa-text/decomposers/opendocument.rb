@@ -62,7 +62,7 @@ module ChupaText
 
       def process_meta(entry, context, &block)
         listener = AttributesListener.new(context[:attributes])
-        parse(entry.file_data, listener)
+        parse(open_entry(entry), listener)
       end
 
       def log_tag
