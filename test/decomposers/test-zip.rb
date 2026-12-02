@@ -63,6 +63,26 @@ class TestDecomposersZip < Test::Unit::TestCase
                    decompose(data_path))
     end
 
+    test("large") do
+      data_path = Pathname.new(fixture_path("large.zip"))
+      base_path = data_path.sub_ext("")
+      # The first part isn't compressed well and the last part is
+      # compressed well. The content is larger than
+      # ChupaText::VirtualContent::INLINE_MAX_SIZE but the first
+      # read data from archive-zip 0.13.0 or later is smaller than
+      # it.
+      numbers = (1..4000).collect {|i| "#{i}\n"}.join
+      body = numbers + ("a" * (66537 - numbers.bytesize))
+      assert_equal([
+                     {
+                       :uri    => file_uri("#{base_path}/large.txt").to_s,
+                       :body   => body,
+                       :source => file_uri(data_path).to_s,
+                     },
+                   ],
+                   decompose(data_path))
+    end
+
     sub_test_case("multibyte") do
       test("cp932") do
         data_path = Pathname.new(fixture_path("cp932.zip"))

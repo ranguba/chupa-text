@@ -52,12 +52,12 @@ module ChupaText
           extract_shared_strings(entry, context[:shared_strings])
         when "xl/workbook.xml"
           listener = WorkbookListener.new(context[:sheet_names])
-          parse(entry.file_data, listener)
+          parse(open_entry(entry), listener)
         when /\Axl\/worksheets\/sheet(\d+)\.xml\z/
           nth_sheet = Integer($1, 10)
           sheet = []
           listener = SheetListener.new(sheet)
-          parse(entry.file_data, listener)
+          parse(open_entry(entry), listener)
           context[:sheets] << [nth_sheet, sheet]
         end
       end

@@ -31,7 +31,7 @@ module ChupaText
       def process_content(entry, context, &block)
         context[:sheets] = []
         listener = SheetsListener.new(context[:sheets])
-        parse(entry.file_data, listener)
+        parse(open_entry(entry), listener)
       end
 
       def finish_decompose(context, &block)
