@@ -53,9 +53,11 @@ class TestDefaultLogger < Test::Unit::TestCase
 
     def test_string
       Tempfile.create("chupa-text-default-logger-output") do |file|
-        device = output(file.path)
-        device.close
-        assert_equal(file.path, device.path)
+        ENV["CHUPA_TEXT_LOG_OUTPUT"] = file.path
+        logger = ChupaText::DefaultLogger.new
+        logger << "Hello\n"
+        logger.close
+        assert_equal("Hello\n", File.read(file.path))
       end
     end
 
