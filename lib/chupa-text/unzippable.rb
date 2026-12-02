@@ -38,13 +38,14 @@ module ChupaText
     end
 
     def prepare_zip_input(input)
-      return input unless input.respond_to?(:nonblock?)
       begin
         input.nonblock?
       rescue NotImplementedError
         # io-like 0.4.0 (used by archive-zip 0.13.0 or later) calls
         # IO#nonblock? unconditionally but it's not implemented on
-        # Windows.
+        # Windows. Note that we can't use
+        # input.respond_to?(:nonblock?) to detect it because it
+        # returns false for not implemented methods.
         input.define_singleton_method(:nonblock?) do
           false
         end
