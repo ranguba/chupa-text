@@ -214,6 +214,15 @@ class TestExternalCommand < Test::Unit::TestCase
                    ],
                    messages)
     end
+
+    def test_short_command_elapsed
+      start = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      capture_log do
+        run_command(timeout: "60s")
+      end
+      elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - start
+      assert_operator(elapsed, :<, 0.9)
+    end
   end
 
   class TestLimitCPU < self

@@ -285,12 +285,16 @@ module ChupaText
 
     def wait_process_timeout(pid, timeout)
       limit = Time.now + timeout
-      while Time.now < limit
+      interval = 0.005
+      max_interval = 0.1
+      while (remaining = limit - Time.now) > 0
         _, status = Process.waitpid2(pid, Process::WNOHANG)
         return status if status
-        sleep(1)
+        sleep([interval, remaining].min)
+        interval = [interval * 2, max_interval].min
       end
-      nil
+      _, status = Process.waitpid2(pid, Process::WNOHANG)
+      status
     end
 
     def log_tag
