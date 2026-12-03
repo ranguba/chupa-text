@@ -66,7 +66,7 @@ module ChupaText
 
       def format_header(name, value, target)
         return if value.nil?
-        target[name] = value
+        target[name.to_s] = value
       end
     end
   end
