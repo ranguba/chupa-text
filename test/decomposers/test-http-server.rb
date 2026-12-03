@@ -88,6 +88,27 @@ Ruby,ChupaText
     @server_thread.join
   end
 
+  sub_test_case("target?") do
+    def test_target_extensions
+      decomposer = ChupaText::Decomposers::HTTPServer.new(
+        url: @server_url,
+        target_extensions: ["pdf", "doc"]
+      )
+      pdf = ChupaText::Data.new
+      pdf.path = "/tmp/sample.pdf"
+      pdf.mime_type = "application/pdf"
+      pdf.body = "%PDF"
+
+      bin = ChupaText::Data.new
+      bin.path = "/tmp/raw.dat"
+      bin.mime_type = "application/octet-stream"
+      bin.body = "\x00\x01"
+
+      assert_true(decomposer.target?(pdf))
+      assert_false(decomposer.target?(bin))
+    end
+  end
+
   sub_test_case("decompose") do
     def test_success
       assert_equal([@extracted_text],
@@ -148,6 +169,19 @@ Ruby,ChupaText
                      ],
                    ],
                    messages)
+    end
+
+    def test_raise_on_error_server_error
+      @response_status = 503
+      @decomposer = ChupaText::Decomposers::HTTPServer.new(
+        url: @server_url,
+        raise_on_error: true
+      )
+      capture_log do
+        assert_raise(ChupaText::Error) do
+          decompose
+        end
+      end
     end
 
     def test_default_url
