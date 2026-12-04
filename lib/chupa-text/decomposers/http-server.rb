@@ -82,7 +82,7 @@ module ChupaText
           raise HTTPServerError.new(data,
                                     "#{error.class}: #{error.message}",
                                     url)
-        rescue Net::ReadTimeout => error
+        rescue Timeout::Error => error
           error do
             message = "#{log_tag}[timeout] "
             message << "Failed to process data in server: "
