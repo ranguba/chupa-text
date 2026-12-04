@@ -79,6 +79,9 @@ module ChupaText
             message << error.backtrace.join("\n")
             message
           end
+          raise HTTPServerError.new(data,
+                                    "#{error.class}: #{error.message}",
+                                    url)
         rescue Net::ReadTimeout => error
           error do
             message = "#{log_tag}[timeout] "
@@ -88,6 +91,9 @@ module ChupaText
             message << error.backtrace.join("\n")
             message
           end
+          raise HTTPServerError.new(data,
+                                    "#{error.class}: #{error.message}",
+                                    url)
         end
       end
 
@@ -130,6 +136,9 @@ module ChupaText
               end
               message
             end
+            raise HTTPServerError.new(data,
+                                      "#{response.code}: #{response.message.strip}",
+                                      url)
           end
         end
       end
