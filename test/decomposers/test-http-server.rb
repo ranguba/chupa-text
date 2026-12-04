@@ -97,7 +97,12 @@ Ruby,ChupaText
     def test_not_ok
       @response_status = 404
       messages = capture_log do
-        assert_equal([], decompose.collect(&:body))
+        assert_raise_with_message(ChupaText::HTTPServerError,
+                                  "HTTP server error: " +
+                                  "<>(#{@input_mime_type}): " +
+                                  "<#{@server_url}>: <404: Not Found>") do
+          decompose
+        end
       end
       assert_equal([
                      [
@@ -115,7 +120,10 @@ Ruby,ChupaText
       no_server_url = "http://127.0.0.1:2929/extraction.json"
       @decomposer = ChupaText::Decomposers::HTTPServer.new(:url => no_server_url)
       messages = capture_log do
-        assert_equal([], decompose.collect(&:body))
+        assert_raise_with_message(ChupaText::HTTPServerError,
+                                  /<Errno::ECONNREFUSED: /) do
+          decompose
+        end
       end
       messages = messages.collect do |level, message|
         [level, message.gsub(/Errno::.*\z/, "")]
@@ -134,7 +142,10 @@ Ruby,ChupaText
     def test_read_timeout
       @timeout = 0.1
       messages = capture_log do
-        assert_equal([], decompose.collect(&:body))
+        assert_raise_with_message(ChupaText::HTTPServerError,
+                                  /<Net::ReadTimeout: /) do
+          decompose
+        end
       end
       messages = messages.collect do |level, message|
         [level, message.gsub(/Net::.*\z/, "")]

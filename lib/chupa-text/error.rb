@@ -45,6 +45,17 @@ module ChupaText
     end
   end
 
+  class HTTPServerError < Error
+    attr_reader :data, :detail, :url
+    def initialize(data, detail, url)
+      @data = data
+      @detail = detail
+      @url = url
+      super("HTTP server error: <#{data.uri}>(#{data.mime_type}): " +
+            "<#{url}>: <#{detail}>")
+    end
+  end
+
   class UnknownEncodingError < Error
     attr_reader :data, :encoding
     def initialize(data, encoding)
