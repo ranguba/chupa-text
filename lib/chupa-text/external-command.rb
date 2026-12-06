@@ -288,7 +288,7 @@ module ChupaText
       while Time.now < limit
         _, status = Process.waitpid2(pid, Process::WNOHANG)
         return status if status
-        sleep(1)
+        sleep(0.1)
       end
       nil
     end
