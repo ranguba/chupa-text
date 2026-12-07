@@ -118,11 +118,15 @@ module ChupaText
             (extracted["texts"] || []).each do |text|
               text_data = TextData.new(text["body"], source_data: data)
               text.each do |key, value|
-                next if key == "body"
-                # `path` is a path in the server.
-                # It's meaningless in the client.
-                next if key == "path"
-                text_data[key] = value
+                case key
+                when "body", "mime-type", "size"
+                  # They are already set by `TextData.new`.
+                when "path"
+                  # `path` is a path in the server.
+                  # It's meaningless in the client.
+                else
+                  text_data[key] = value
+                end
               end
               yield(text_data)
             end

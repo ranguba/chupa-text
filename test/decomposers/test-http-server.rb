@@ -99,9 +99,7 @@ Ruby,ChupaText
                        body: @extracted_text,
                        attributes: {
                          "source-mime-types": [@input_mime_type],
-                         "mime-type": "text/plain",
                          uri: "file://#{@extracted_path}",
-                         size: @extracted_text.bytesize,
                        },
                      },
                    ],
