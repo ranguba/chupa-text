@@ -90,8 +90,31 @@ Ruby,ChupaText
 
   sub_test_case("decompose") do
     def test_success
-      assert_equal([@extracted_text],
-                   decompose.collect(&:body))
+      assert_equal([
+                     {
+                       uri: file_uri(Pathname(@extracted_path).expand_path),
+                       path: Pathname(@extracted_path),
+                       mime_type: "text/plain",
+                       size: @extracted_text.bytesize,
+                       body: @extracted_text,
+                       attributes: {
+                         "source-mime-types": [@input_mime_type],
+                         "mime-type": "text/plain",
+                         uri: "file://#{@extracted_path}",
+                         size: @extracted_text.bytesize,
+                       },
+                     },
+                   ],
+                   decompose.collect do |data|
+                     {
+                       uri: data.uri,
+                       path: data.path,
+                       mime_type: data.mime_type,
+                       size: data.size,
+                       body: data.body,
+                       attributes: data.attributes.to_h.compact,
+                     }
+                   end)
     end
 
     def test_not_ok
