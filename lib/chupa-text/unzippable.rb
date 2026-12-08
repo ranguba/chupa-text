@@ -33,6 +33,9 @@ module ChupaText
             message << zip_error.backtrace.join("\n")
             message
           end
+          raise InvalidDataError.new(data,
+                                     "#{zip_error.class}: " +
+                                     "#{zip_error.message}")
         end
       end
     end

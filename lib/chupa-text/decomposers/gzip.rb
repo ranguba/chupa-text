@@ -60,6 +60,9 @@ module ChupaText
               message << zlib_error.backtrace.join("\n")
               message
             end
+            raise InvalidDataError.new(data,
+                                       "#{zlib_error.class}: " +
+                                       "#{zlib_error.message}")
           end
         end
       end

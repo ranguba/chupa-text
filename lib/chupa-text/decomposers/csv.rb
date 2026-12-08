@@ -51,7 +51,9 @@ module ChupaText
               message << csv_error.backtrace.join("\n")
               message
             end
-            return
+            raise InvalidDataError.new(data,
+                                       "#{csv_error.class}: " +
+                                       "#{csv_error.message}")
           end
         end
 

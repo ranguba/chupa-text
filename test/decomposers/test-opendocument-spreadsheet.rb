@@ -168,7 +168,10 @@ class TestDecomposersOpenDocumentSpreadsheet < Test::Unit::TestCase
     sub_test_case("invalid") do
       def test_empty
         messages = capture_log do
-          assert_equal([], decompose(fixture_path("ods", "empty.ods")))
+          assert_raise_with_message(ChupaText::InvalidDataError,
+                                    /<Archive::Zip::UnzipError: /) do
+            decompose(fixture_path("ods", "empty.ods"))
+          end
         end
         assert_equal([
                        [
