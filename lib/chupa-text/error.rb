@@ -73,4 +73,15 @@ module ChupaText
       super("Timeout error: <#{data.uri}>(#{data.mime_type}): <#{timeout}>")
     end
   end
+
+  class ExternalCommandError < Error
+    attr_reader :data, :detail, :command
+    def initialize(data, detail, command)
+      @data = data
+      @detail = detail
+      @command = command
+      super("External command error: <#{data.uri}>(#{data.mime_type}): " +
+            "<#{command}>: <#{detail}>")
+    end
+  end
 end
