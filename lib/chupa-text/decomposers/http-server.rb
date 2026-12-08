@@ -121,9 +121,9 @@ module ChupaText
                 case key
                 when "body", "mime-type", "size"
                   # They are already set by `TextData.new`.
-                when "path"
-                  # `path` is a path in the server.
-                  # It's meaningless in the client.
+                when "path", "uri"
+                  # They are locations in the server.
+                  # They're meaningless in the client.
                 else
                   text_data[key] = value
                 end
