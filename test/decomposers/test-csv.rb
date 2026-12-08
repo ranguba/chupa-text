@@ -33,7 +33,10 @@ Ruby,ChupaText
 
     def test_invalid
       messages = capture_log do
-        assert_equal([], decompose("He\x82\x00llo").collect(&:body))
+        assert_raise_with_message(ChupaText::InvalidDataError,
+                                  /<CSV::InvalidEncodingError: /) do
+          decompose("He\x82\x00llo")
+        end
       end
       assert_equal([
                      [

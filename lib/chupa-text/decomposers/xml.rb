@@ -42,7 +42,9 @@ module ChupaText
               message << xml_error.backtrace.join("\n")
               message
             end
-            return
+            raise InvalidDataError.new(data,
+                                       "#{xml_error.class}: " +
+                                       "#{xml_error.message}")
           end
         end
         text_data = TextData.new(text, :source_data => data)

@@ -115,7 +115,10 @@ class TestDecomposersGzip < Test::Unit::TestCase
       data.size = data.body.bytesize
       data.mime_type = "application/gzip"
       messages = capture_log do
-        assert_equal([], decompose(data).collect(&:body))
+        assert_raise_with_message(ChupaText::InvalidDataError,
+                                  /<Zlib::GzipFile::Error: /) do
+          decompose(data)
+        end
       end
       assert_equal([
                      [

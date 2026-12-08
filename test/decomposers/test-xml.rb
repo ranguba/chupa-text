@@ -42,7 +42,10 @@ class TestDecomposersXML < Test::Unit::TestCase
 
     def test_invalid_xml
       messages = capture_log do
-        assert_equal([], decompose("<root x=/>"))
+        assert_raise_with_message(ChupaText::InvalidDataError,
+                                  /<ChupaText::SAXParser::ParseError: /) do
+          decompose("<root x=/>")
+        end
       end
       assert_equal([
                      [
@@ -56,8 +59,10 @@ class TestDecomposersXML < Test::Unit::TestCase
 
     def test_invalid_encoding
       messages = capture_log do
-        assert_equal([],
-                     decompose("\x00\x05\a\xA6"))
+        assert_raise_with_message(ChupaText::InvalidDataError,
+                                  /<ChupaText::SAXParser::ParseError: /) do
+          decompose("\x00\x05\a\xA6")
+        end
       end
       assert_equal([
                      [
