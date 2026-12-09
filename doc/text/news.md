@@ -1,5 +1,63 @@
 # News
 
+## 1.3.7: 2026-12-09
+
+### Improvements
+
+  * `http-server`: Changed to raise `ChupaText::HTTPServerError` on
+    connection error, timeout and non 200 response. They were just
+    logged and no text was returned.
+    * GH-29
+    * GH-34
+    * Reported by Kuniharu AKAHANE
+
+  * `csv`, `xml`, `zip`, `gzip`, Office Open XML and OpenDocument:
+    Changed to raise `ChupaText::InvalidDataError` on invalid
+    data. They were just logged and no text was returned.
+
+  * `ChupaText::ExternalCommand`: Reduced polling interval to 0.1
+    seconds from 1 second.
+    * GH-28
+    * GH-35
+    * Reported by Kuniharu AKAHANE
+
+  * Added `ChupaText::ExternalCommandError`. It's for decomposers
+    that use external commands.
+
+  * Required archive-zip 0.13.0 or later.
+
+  * Dropped support for Ruby 2.6.
+
+### Fixes
+
+  * `ChupaText::DefaultLogger`: Fixed a bug that `NoMethodError` is
+    raised for a message that is neither `String` nor `Exception`.
+
+  * `ChupaText::DefaultLogger`: Fixed a bug that a newline is missing
+    after an `Exception` message.
+
+  * `ChupaText::DefaultLogger`: Added missing `time` require.
+
+  * `zip`, Office Open XML and OpenDocument: Fixed a bug that a large
+    (> 64KiB) entry is truncated with archive-zip 0.13.0 or later.
+    * GH-27
+    * GH-30
+    * Reported by Kuniharu AKAHANE
+
+  * `http-server`: Removed `mime-type`, `uri`, `path` and `size` in
+    response from attributes. They are already available as
+    properties of the extracted data. So they aren't needed as
+    attributes.
+    * GH-26
+    * GH-36
+    * GH-37
+    * GH-38
+    * Reported by Kuniharu AKAHANE
+
+### Thanks
+
+  * Kuniharu AKAHANE
+
 ## 1.3.6: 2025-01-10
 
 ### Fixes
