@@ -56,6 +56,9 @@ module ChupaText
     end
   end
 
+  class HTTPServerNetworkError < HTTPServerError
+  end
+
   class UnknownEncodingError < Error
     attr_reader :data, :encoding
     def initialize(data, encoding)

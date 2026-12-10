@@ -70,7 +70,10 @@ module ChupaText
           http.start do
             process_request(url, http, data, &block)
           end
-        rescue SystemCallError => error
+        # Network errors may be worth retrying.
+        # The errors to catch are based on net-http:
+        # https://github.com/ruby/net-http/blob/v0.10.0/lib/net/http.rb#L1387-L1391
+        rescue SystemCallError, IOError => error
           error do
             message = "#{log_tag}[connection] "
             message << "Failed to process data in server: "
@@ -79,9 +82,9 @@ module ChupaText
             message << error.backtrace.join("\n")
             message
           end
-          raise HTTPServerError.new(data,
-                                    "#{error.class}: #{error.message}",
-                                    url)
+          raise HTTPServerNetworkError.new(data,
+                                           "#{error.class}: #{error.message}",
+                                           url)
         rescue Timeout::Error => error
           error do
             message = "#{log_tag}[timeout] "
@@ -91,9 +94,9 @@ module ChupaText
             message << error.backtrace.join("\n")
             message
           end
-          raise HTTPServerError.new(data,
-                                    "#{error.class}: #{error.message}",
-                                    url)
+          raise HTTPServerNetworkError.new(data,
+                                           "#{error.class}: #{error.message}",
+                                           url)
         end
       end
 
