@@ -140,7 +140,7 @@ Ruby,ChupaText
       no_server_url = "http://127.0.0.1:2929/extraction.json"
       @decomposer = ChupaText::Decomposers::HTTPServer.new(:url => no_server_url)
       messages = capture_log do
-        assert_raise_with_message(ChupaText::HTTPServerError,
+        assert_raise_with_message(ChupaText::HTTPServerNetworkError,
                                   /<Errno::ECONNREFUSED: /) do
           decompose
         end
@@ -162,7 +162,7 @@ Ruby,ChupaText
     def test_read_timeout
       @timeout = 0.1
       messages = capture_log do
-        assert_raise_with_message(ChupaText::HTTPServerError,
+        assert_raise_with_message(ChupaText::HTTPServerNetworkError,
                                   /<Net::ReadTimeout: /) do
           decompose
         end
