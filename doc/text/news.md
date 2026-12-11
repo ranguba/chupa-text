@@ -1,5 +1,15 @@
 # News
 
+## 1.3.8: 2026-12-11
+
+### Improvements
+
+  * `http-server`: Added `ChupaText::HTTPServerNetworkError`. It's
+    raised on network errors such as connection error and timeout
+    instead of `ChupaText::HTTPServerError`. So callers can
+    distinguish network errors, which may be worth retrying, from
+    extraction errors.
+
 ## 1.3.7: 2026-12-09
 
 ### Improvements
